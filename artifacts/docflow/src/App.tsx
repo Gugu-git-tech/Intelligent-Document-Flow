@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
-import { shadcn } from "@clerk/themes";
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -41,29 +40,47 @@ if (!clerkPubKey) {
 }
 
 const clerkAppearance = {
-  baseTheme: shadcn,
   cssLayerName: "clerk",
-  options: {
-    logoPlacement: "inside" as const,
-    logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
-  },
   variables: {
-    colorPrimary: "hsl(217 91% 60%)",
-    colorBackground: "hsl(222 47% 11%)",
-    colorInput: "hsl(217 33% 17%)",
-    colorNeutral: "hsl(217 33% 17%)",
-    colorText: "hsl(210 40% 98%)",
-    colorTextSecondary: "hsl(215 20.2% 65.1%)",
+    colorPrimary: "hsl(186 100% 48%)",
+    colorBackground: "hsl(220 40% 12%)",
+    colorInputBackground: "hsl(220 35% 14%)",
+    colorInputText: "hsl(210 40% 96%)",
+    colorNeutral: "hsl(220 30% 18%)",
+    colorText: "hsl(210 40% 96%)",
+    colorTextSecondary: "hsl(215 20% 58%)",
     fontFamily: "Inter, sans-serif",
-    borderRadius: "0.5rem",
+    borderRadius: "0.625rem",
+  },
+  elements: {
+    card: "bg-[hsl(220_40%_12%)] border border-[hsl(220_30%_18%)] shadow-2xl",
+    headerTitle: "text-white font-bold",
+    headerSubtitle: "text-[hsl(215_20%_58%)]",
+    formButtonPrimary:
+      "bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-[hsl(220_45%_8%)] font-semibold",
+    footerActionLink: "text-cyan-400 hover:text-cyan-300",
+    identityPreviewText: "text-white",
+    formFieldLabel: "text-[hsl(215_20%_58%)]",
+    formFieldInput:
+      "bg-[hsl(220_35%_14%)] border-[hsl(220_30%_18%)] text-white focus:border-cyan-400",
   },
 };
 
 function SignInPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center font-bold text-2xl text-[hsl(220_45%_8%)] shadow-lg shadow-cyan-500/30">
+            DF
+          </div>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold">DocFlow <span className="text-cyan-400">AI</span></h1>
+            <p className="text-muted-foreground text-sm">Intelligent invoice management</p>
+          </div>
+        </div>
+        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      </div>
     </div>
   );
 }
@@ -71,7 +88,18 @@ function SignInPage() {
 function SignUpPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center font-bold text-2xl text-[hsl(220_45%_8%)] shadow-lg shadow-cyan-500/30">
+            DF
+          </div>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold">DocFlow <span className="text-cyan-400">AI</span></h1>
+            <p className="text-muted-foreground text-sm">Intelligent invoice management</p>
+          </div>
+        </div>
+        <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+      </div>
     </div>
   );
 }
@@ -108,20 +136,6 @@ function HomeRedirect() {
         <Home />
       </Show>
     </>
-  );
-}
-
-function ProtectedRoute({ component: Component, ...rest }: any) {
-  return (
-    <Route {...rest}>
-      {Object.keys(rest).length > 0 ? (
-        <Show when="signed-in" fallback={<Redirect to="/" />}>
-          <Layout>
-            <Component />
-          </Layout>
-        </Show>
-      ) : null}
-    </Route>
   );
 }
 
