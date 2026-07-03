@@ -241,6 +241,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
 
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [reports]
+      summary: Pending-approval notifications for the current user
+      responses:
+        "200":
+          description: Notifications summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsSummary"
+
   /reports/spend:
     get:
       operationId: getSpendReport
@@ -617,6 +630,37 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MonthlyPoint"
+
+    NotificationItem:
+      type: object
+      required: [documentId, fileName, vendorName, step, stepName, workflowStatus, uploadedAt]
+      properties:
+        documentId:
+          type: integer
+        fileName:
+          type: string
+        vendorName:
+          type: ["string", "null"]
+        step:
+          type: integer
+        stepName:
+          type: string
+        workflowStatus:
+          type: string
+          enum: [pending, in_review, approved, rejected]
+        uploadedAt:
+          type: string
+
+    NotificationsSummary:
+      type: object
+      required: [count, items]
+      properties:
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationItem"
 
     StepBreakdown:
       type: object

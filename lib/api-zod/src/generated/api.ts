@@ -343,6 +343,23 @@ export const GetDashboardSummaryResponse = zod.object({
 
 
 /**
+ * @summary Pending-approval notifications for the current user
+ */
+export const GetNotificationsResponse = zod.object({
+  "count": zod.number(),
+  "items": zod.array(zod.object({
+  "documentId": zod.number(),
+  "fileName": zod.string(),
+  "vendorName": zod.string().nullable(),
+  "step": zod.number(),
+  "stepName": zod.string(),
+  "workflowStatus": zod.enum(['pending', 'in_review', 'approved', 'rejected']),
+  "uploadedAt": zod.string()
+}))
+})
+
+
+/**
  * @summary Spend summary report with filters
  */
 export const GetSpendReportQueryParams = zod.object({

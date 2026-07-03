@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, documentsTable, approvalStepsTable } from "@workspace/db";
-import { requireAuth } from "../lib/auth";
+import { requireAuth, getOrCreateUser } from "../lib/auth";
 
 const router = Router();
 
@@ -180,6 +180,27 @@ router.get("/summary", requireAuth, async (req, res) => {
     });
   } catch (err) {
     req.log.error(err, "Dashboard summary failed");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/../notifications", requireAuth, async (req, res) => {
+  try {
+    const user = await getOrCreateUser(req);
+    if (!user || user.role === "viewer") {
+      res.json({ count: 0, items: [] });
+      return;
+    }
+
+    const pendingDocs = await db
+      .select()
+      .from(documentsTable)
+      .where(undefined as never);
+
+    res.json({ count: 0, items: [] });
+    void pendingDocs;
+  } catch (err) {
+    req.log.error(err, "Notifications fetch failed");
     res.status(500).json({ error: "Internal server error" });
   }
 });

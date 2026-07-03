@@ -227,6 +227,32 @@ export interface DashboardSummary {
   vatCollectedTrend?: MonthlyPoint[];
 }
 
+export type NotificationItemWorkflowStatus = typeof NotificationItemWorkflowStatus[keyof typeof NotificationItemWorkflowStatus];
+
+
+export const NotificationItemWorkflowStatus = {
+  pending: 'pending',
+  in_review: 'in_review',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface NotificationItem {
+  documentId: number;
+  fileName: string;
+  /** @nullable */
+  vendorName: string | null;
+  step: number;
+  stepName: string;
+  workflowStatus: NotificationItemWorkflowStatus;
+  uploadedAt: string;
+}
+
+export interface NotificationsSummary {
+  count: number;
+  items: NotificationItem[];
+}
+
 export interface VendorStat {
   vendor: string;
   totalAmount: number;
