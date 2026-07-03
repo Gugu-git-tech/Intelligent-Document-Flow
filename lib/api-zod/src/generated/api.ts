@@ -44,6 +44,7 @@ export const ListDocumentsResponseItem = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -76,6 +77,7 @@ export const UploadDocumentResponse = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -106,6 +108,7 @@ export const GetDocumentResponse = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -169,6 +172,7 @@ export const ApproveDocumentResponse = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -203,6 +207,7 @@ export const RejectDocumentResponse = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -242,6 +247,8 @@ export const GetDashboardSummaryResponse = zod.object({
   "rejected": zod.number(),
   "totalAmount": zod.number(),
   "pendingAmount": zod.number(),
+  "totalVatAmount": zod.number().optional(),
+  "activeVendors": zod.number().optional(),
   "documentsThisMonth": zod.number(),
   "duplicatesDetected": zod.number(),
   "recentDocuments": zod.array(zod.object({
@@ -259,6 +266,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "amount": zod.number().nullish(),
   "vatAmount": zod.number().nullish(),
   "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
   "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
   "isDuplicate": zod.boolean().optional(),
   "duplicateOfId": zod.number().nullish(),
@@ -269,6 +277,67 @@ export const GetDashboardSummaryResponse = zod.object({
   "step": zod.number(),
   "stepName": zod.string(),
   "count": zod.number()
+})).optional(),
+  "duplicatesList": zod.array(zod.object({
+  "id": zod.number(),
+  "fileName": zod.string(),
+  "vendorName": zod.string().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "amount": zod.number().nullable(),
+  "risk": zod.enum(['high', 'medium', 'low'])
+})).optional(),
+  "latestExtraction": zod.union([zod.object({
+  "id": zod.number(),
+  "fileName": zod.string(),
+  "fileType": zod.string(),
+  "documentType": zod.enum(['invoice', 'credit_note']),
+  "uploadedBy": zod.string(),
+  "uploadedAt": zod.string(),
+  "workflowStatus": zod.enum(['pending', 'in_review', 'approved', 'rejected']),
+  "currentStep": zod.number().describe('1=Reviewer, 2=Manager, 3=Finance\/Admin, 0=complete'),
+  "vendorName": zod.string().nullish(),
+  "invoiceNumber": zod.string().nullish(),
+  "invoiceDate": zod.string().nullish(),
+  "amount": zod.number().nullish(),
+  "vatAmount": zod.number().nullish(),
+  "currency": zod.string().nullish(),
+  "confidenceScore": zod.number().nullish(),
+  "extractionStatus": zod.enum(['pending', 'processing', 'completed', 'failed']).optional(),
+  "isDuplicate": zod.boolean().optional(),
+  "duplicateOfId": zod.number().nullish(),
+  "notes": zod.string().nullish(),
+  "filePath": zod.string().nullish()
+}),zod.null()]).optional(),
+  "activeApproval": zod.union([zod.object({
+  "documentId": zod.number(),
+  "fileName": zod.string(),
+  "currentStep": zod.number(),
+  "steps": zod.array(zod.object({
+  "step": zod.number(),
+  "stepName": zod.string(),
+  "status": zod.enum(['approved', 'rejected', 'pending', 'in_progress']),
+  "actorName": zod.string().nullish()
+}))
+}),zod.null()]).optional(),
+  "monthlySpending": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
+})).optional(),
+  "approvalStatusDistribution": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
+})).optional(),
+  "topVendorsBySpend": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
+})).optional(),
+  "invoiceUploadTrend": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
+})).optional(),
+  "vatCollectedTrend": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
 })).optional()
 })
 

@@ -49,6 +49,7 @@ export interface Document {
   amount: number | null;
   vatAmount: number | null;
   currency: string | null;
+  confidenceScore: number | null;
   extractionStatus: "pending" | "processing" | "completed" | "failed";
   isDuplicate: boolean;
   duplicateOfId: number | null;
@@ -68,6 +69,34 @@ export interface ApprovalStep {
   createdAt: string;
 }
 
+export interface DuplicateItem {
+  id: number;
+  fileName: string;
+  vendorName: string | null;
+  invoiceNumber: string | null;
+  amount: number | null;
+  risk: "high" | "medium" | "low";
+}
+
+export interface ActiveApprovalStep {
+  step: number;
+  stepName: string;
+  status: "approved" | "rejected" | "pending" | "in_progress";
+  actorName: string | null;
+}
+
+export interface ActiveApproval {
+  documentId: number;
+  fileName: string;
+  currentStep: number;
+  steps: ActiveApprovalStep[];
+}
+
+export interface TrendPoint {
+  label: string;
+  value: number;
+}
+
 export interface DashboardSummary {
   totalDocuments: number;
   pendingApproval: number;
@@ -75,10 +104,20 @@ export interface DashboardSummary {
   rejected: number;
   totalAmount: number;
   pendingAmount: number;
+  totalVatAmount: number;
+  activeVendors: number;
   documentsThisMonth: number;
   duplicatesDetected: number;
   recentDocuments: Document[];
   approvalBreakdown: { step: number; stepName: string; count: number }[];
+  duplicatesList: DuplicateItem[];
+  latestExtraction: Document | null;
+  activeApproval: ActiveApproval | null;
+  monthlySpending: TrendPoint[];
+  approvalStatusDistribution: TrendPoint[];
+  topVendorsBySpend: TrendPoint[];
+  invoiceUploadTrend: TrendPoint[];
+  vatCollectedTrend: TrendPoint[];
 }
 
 export interface SpendReport {

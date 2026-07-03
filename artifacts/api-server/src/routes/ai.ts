@@ -24,21 +24,18 @@ router.get("/insights", requireAuth, async (req, res) => {
 
     const topVendor = Array.from(vendorMap.entries()).sort((a, b) => b[1] - a[1])[0];
 
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (apiKey && allDocs.length > 0) {
-      try {
-        const OpenAI = (await import("openai")).default;
-        const openai = new OpenAI({ apiKey });
+    const geminiKey = process.env.GEMINI_API_KEY;
+    const openaiKey = process.env.OPENAI_API_KEY;
 
-        const prompt = `You are a financial analyst AI. Analyze this document management data and provide insights.
+    const prompt = `You are a financial analyst AI. Analyze this document management data (all monetary values are in South African Rand, ZAR) and provide insights.
 
 Data:
 - Total documents: ${allDocs.length}
 - Approved: ${approved.length}, Pending: ${pending.length}, Rejected: ${rejected.length}
-- Total approved spend: $${totalAmount.toFixed(2)}
-- Total VAT: $${totalVat.toFixed(2)}
+- Total approved spend: R${totalAmount.toFixed(2)}
+- Total VAT: R${totalVat.toFixed(2)}
 - Duplicate documents detected: ${duplicates.length}
-- Top vendors by spend: ${Array.from(vendorMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([v,a])=>`${v}: $${a.toFixed(2)}`).join(", ")}
+- Top vendors by spend: ${Array.from(vendorMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([v,a])=>`${v}: R${a.toFixed(2)}`).join(", ")}
 
 Return a JSON object with:
 {
@@ -47,7 +44,34 @@ Return a JSON object with:
   "anomalies": [{"title": string, "description": string, "severity": "info"|"warning"|"critical", "value": string|null}],
   "recommendations": [{"title": string, "description": string, "severity": "info"|"warning"|"critical", "value": string|null}]
 }
-Each array should have 2-4 items. Be specific and actionable.`;
+Each array should have 2-4 items. Be specific and actionable. Use "R" as the currency symbol in any value strings.`;
+
+    if (geminiKey && allDocs.length > 0) {
+      try {
+        const { GoogleGenAI } = await import("@google/genai");
+        const ai = new GoogleGenAI({ apiKey: geminiKey });
+
+        const response = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          config: { responseMimeType: "application/json", maxOutputTokens: 8192 },
+        });
+
+        const content = response.text;
+        if (content) {
+          const aiData = JSON.parse(content);
+          res.json({ ...aiData, generatedAt: new Date().toISOString() });
+          return;
+        }
+      } catch (aiErr) {
+        req.log.error(aiErr, "Gemini insights failed, trying fallback");
+      }
+    }
+
+    if (openaiKey && allDocs.length > 0) {
+      try {
+        const OpenAI = (await import("openai")).default;
+        const openai = new OpenAI({ apiKey: openaiKey });
 
         const response = await openai.chat.completions.create({
           model: "gpt-5-mini",
@@ -84,9 +108,9 @@ Each array should have 2-4 items. Be specific and actionable.`;
       if (topVendor) {
         trends.push({
           title: "Top vendor by spend",
-          description: `${topVendor[0]} accounts for the highest spend at $${topVendor[1].toFixed(2)}.`,
+          description: `${topVendor[0]} accounts for the highest spend at R${topVendor[1].toFixed(2)}.`,
           severity: "info" as const,
-          value: `$${topVendor[1].toFixed(2)}`,
+          value: `R${topVendor[1].toFixed(2)}`,
         });
       }
 
@@ -117,16 +141,10 @@ Each array should have 2-4 items. Be specific and actionable.`;
         });
       }
 
-      recommendations.push({
-        title: "Add OpenAI API key for deeper insights",
-        description: "Configure your OPENAI_API_KEY secret to enable AI-powered trend analysis and anomaly detection.",
-        severity: "info" as const,
-        value: null,
-      });
     }
 
     const summary = allDocs.length > 0
-      ? `${allDocs.length} documents processed with $${totalAmount.toFixed(2)} in total approved spend. ${pending.length} documents are pending approval across the workflow. ${duplicates.length > 0 ? `${duplicates.length} duplicate(s) detected requiring attention.` : "No duplicates detected."}`
+      ? `${allDocs.length} documents processed with R${totalAmount.toFixed(2)} in total approved spend. ${pending.length} documents are pending approval across the workflow. ${duplicates.length > 0 ? `${duplicates.length} duplicate(s) detected requiring attention.` : "No duplicates detected."}`
       : "No documents have been uploaded yet. Upload invoices and credit notes to start generating insights.";
 
     res.json({

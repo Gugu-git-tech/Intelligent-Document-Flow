@@ -466,6 +466,8 @@ components:
           type: ["number", "null"]
         currency:
           type: ["string", "null"]
+        confidenceScore:
+          type: ["number", "null"]
         extractionStatus:
           type: string
           enum: [pending, processing, completed, failed]
@@ -567,6 +569,10 @@ components:
           type: number
         pendingAmount:
           type: number
+        totalVatAmount:
+          type: number
+        activeVendors:
+          type: integer
         documentsThisMonth:
           type: integer
         duplicatesDetected:
@@ -579,6 +585,38 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StepBreakdown"
+        duplicatesList:
+          type: array
+          items:
+            $ref: "#/components/schemas/DuplicateItem"
+        latestExtraction:
+          anyOf:
+            - $ref: "#/components/schemas/Document"
+            - type: "null"
+        activeApproval:
+          anyOf:
+            - $ref: "#/components/schemas/ActiveApproval"
+            - type: "null"
+        monthlySpending:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyPoint"
+        approvalStatusDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusPoint"
+        topVendorsBySpend:
+          type: array
+          items:
+            $ref: "#/components/schemas/VendorPoint"
+        invoiceUploadTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayPoint"
+        vatCollectedTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyPoint"
 
     StepBreakdown:
       type: object
@@ -589,6 +627,86 @@ components:
         stepName:
           type: string
         count:
+          type: integer
+
+    DuplicateItem:
+      type: object
+      required: [id, fileName, vendorName, invoiceNumber, amount, risk]
+      properties:
+        id:
+          type: integer
+        fileName:
+          type: string
+        vendorName:
+          type: ["string", "null"]
+        invoiceNumber:
+          type: ["string", "null"]
+        amount:
+          type: ["number", "null"]
+        risk:
+          type: string
+          enum: [high, medium, low]
+
+    ActiveApproval:
+      type: object
+      required: [documentId, fileName, currentStep, steps]
+      properties:
+        documentId:
+          type: integer
+        fileName:
+          type: string
+        currentStep:
+          type: integer
+        steps:
+          type: array
+          items:
+            type: object
+            required: [step, stepName, status]
+            properties:
+              step:
+                type: integer
+              stepName:
+                type: string
+              status:
+                type: string
+                enum: [approved, rejected, pending, in_progress]
+              actorName:
+                type: ["string", "null"]
+
+    MonthlyPoint:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+
+    StatusPoint:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: integer
+
+    VendorPoint:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+
+    DayPoint:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
           type: integer
 
     SpendReport:

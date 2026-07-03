@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, CheckCircle2, XCircle, RefreshCw, AlertTriangle, FileText, User, Calendar, DollarSign, Hash } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { formatZAR } from "@/lib/currency";
 
 const STEP_NAMES: Record<number, string> = { 1: "Reviewer", 2: "Manager", 3: "Finance/Admin" };
 
@@ -145,8 +146,9 @@ export default function DocumentDetail({ id }: { id: string }) {
             <Field label="Invoice #" value={doc.invoiceNumber} icon={Hash} />
             <Field label="Invoice Date" value={doc.invoiceDate} icon={Calendar} />
             <Field label="Currency" value={doc.currency} />
-            <Field label="Amount (excl. VAT)" value={doc.amount ? `$${doc.amount.toLocaleString()}` : null} icon={DollarSign} />
-            <Field label="VAT Amount" value={doc.vatAmount ? `$${doc.vatAmount.toLocaleString()}` : null} icon={DollarSign} />
+            <Field label="Amount (excl. VAT)" value={doc.amount ? formatZAR(doc.amount) : null} icon={DollarSign} />
+            <Field label="VAT Amount" value={doc.vatAmount ? formatZAR(doc.vatAmount) : null} icon={DollarSign} />
+            <Field label="Confidence Score" value={doc.confidenceScore != null ? `${Math.round(doc.confidenceScore * 100)}%` : null} />
           </CardContent>
         </Card>
 

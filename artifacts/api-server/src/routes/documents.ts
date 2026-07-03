@@ -56,6 +56,7 @@ function formatDoc(d: typeof documentsTable.$inferSelect) {
     amount: d.amount ? parseFloat(d.amount as string) : null,
     vatAmount: d.vatAmount ? parseFloat(d.vatAmount as string) : null,
     currency: d.currency ?? null,
+    confidenceScore: d.confidenceScore ? parseFloat(d.confidenceScore as string) : null,
     extractionStatus: d.extractionStatus,
     isDuplicate: d.isDuplicate,
     duplicateOfId: d.duplicateOfId ?? null,
@@ -195,28 +196,59 @@ router.post("/:id/extract", requireAuth, async (req, res) => {
 
     let extracted: {
       vendorName?: string; invoiceNumber?: string; invoiceDate?: string;
-      amount?: number; vatAmount?: number; currency?: string;
+      amount?: number; vatAmount?: number; currency?: string; confidenceScore?: number;
     } = {};
 
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (apiKey && doc.filePath && fs.existsSync(doc.filePath)) {
-      try {
-        const OpenAI = (await import("openai")).default;
-        const openai = new OpenAI({ apiKey });
-
-        const fileBuffer = fs.readFileSync(doc.filePath);
-        const base64 = fileBuffer.toString("base64");
-        const mimeType = doc.fileType || "application/pdf";
-
-        const prompt = `You are a financial document parser. Extract the following fields from this ${doc.documentType === "invoice" ? "invoice" : "credit note"} document. Return ONLY a valid JSON object with these exact keys (use null for missing values):
+    const prompt = `You are a financial document parser. Extract the following fields from this ${doc.documentType === "invoice" ? "invoice" : "credit note"} document. Amounts are typically in South African Rand (ZAR). Return ONLY a valid JSON object with these exact keys (use null for missing values):
 {
   "vendorName": string or null,
   "invoiceNumber": string or null,
   "invoiceDate": string (ISO format YYYY-MM-DD) or null,
   "amount": number (total amount excluding VAT) or null,
   "vatAmount": number (VAT/tax amount) or null,
-  "currency": string (3-letter code like USD, EUR, GBP) or null
+  "currency": string (3-letter code, default to ZAR if not specified) or null,
+  "confidenceScore": number between 0 and 1 representing how confident you are in this extraction
 }`;
+
+    const geminiKey = process.env.GEMINI_API_KEY;
+    const openaiKey = process.env.OPENAI_API_KEY;
+
+    if (geminiKey && doc.filePath && fs.existsSync(doc.filePath)) {
+      try {
+        const { GoogleGenAI } = await import("@google/genai");
+        const ai = new GoogleGenAI({ apiKey: geminiKey });
+
+        const fileBuffer = fs.readFileSync(doc.filePath);
+        const base64 = fileBuffer.toString("base64");
+        const mimeType = doc.fileType || "application/pdf";
+
+        const response = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: base64 } },
+            ],
+          }],
+          config: { responseMimeType: "application/json" },
+        });
+
+        const content = response.text;
+        if (content) extracted = JSON.parse(content);
+      } catch (aiErr) {
+        req.log.error(aiErr, "Gemini extraction failed, trying fallback");
+      }
+    }
+
+    if (!extracted.vendorName && openaiKey && doc.filePath && fs.existsSync(doc.filePath)) {
+      try {
+        const OpenAI = (await import("openai")).default;
+        const openai = new OpenAI({ apiKey: openaiKey });
+
+        const fileBuffer = fs.readFileSync(doc.filePath);
+        const base64 = fileBuffer.toString("base64");
+        const mimeType = doc.fileType || "application/pdf";
 
         const response = await openai.chat.completions.create({
           model: "gpt-5-mini",
@@ -236,9 +268,10 @@ router.post("/:id/extract", requireAuth, async (req, res) => {
         if (content) extracted = JSON.parse(content);
       } catch (aiErr) {
         req.log.error(aiErr, "AI extraction failed, using mock data");
-        extracted = generateMockExtraction(doc.documentType);
       }
-    } else {
+    }
+
+    if (!extracted.vendorName) {
       extracted = generateMockExtraction(doc.documentType);
     }
 
@@ -261,7 +294,8 @@ router.post("/:id/extract", requireAuth, async (req, res) => {
       invoiceDate: extracted.invoiceDate ?? null,
       amount: extracted.amount?.toString() ?? null,
       vatAmount: extracted.vatAmount?.toString() ?? null,
-      currency: extracted.currency ?? "USD",
+      currency: extracted.currency ?? "ZAR",
+      confidenceScore: extracted.confidenceScore?.toString() ?? null,
       extractionStatus: "completed",
       isDuplicate,
       duplicateOfId,
@@ -286,7 +320,7 @@ router.post("/:id/extract", requireAuth, async (req, res) => {
 });
 
 function generateMockExtraction(docType: string) {
-  const vendors = ["Acme Corp", "Tech Supplies Ltd", "Global Services Inc", "Vertex Solutions", "Prime Logistics"];
+  const vendors = ["Tech Solutions Ltd", "Global Supplies Inc", "BuildRight Corp", "Office Essentials", "Prime Vendors Ltd"];
   const vendor = vendors[Math.floor(Math.random() * vendors.length)];
   const amount = Math.round((Math.random() * 9000 + 500) * 100) / 100;
   const vatRate = 0.15;
@@ -297,7 +331,8 @@ function generateMockExtraction(docType: string) {
     invoiceDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
     amount,
     vatAmount: Math.round(amount * vatRate * 100) / 100,
-    currency: "USD",
+    currency: "ZAR",
+    confidenceScore: Math.round((Math.random() * 0.15 + 0.83) * 100) / 100,
   };
 }
 

@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { formatZAR } from "@/lib/currency";
 
 const STEP_NAMES: Record<number, string> = { 1: "Reviewer", 2: "Manager", 3: "Finance/Admin" };
 
@@ -89,7 +90,7 @@ export default function Approvals() {
                         </div>
                         <p className="text-xs text-muted-foreground">
                           {doc.vendorName ?? "Unknown vendor"}
-                          {doc.amount ? ` · $${doc.amount.toLocaleString()}` : ""}
+                          {doc.amount ? ` · ${formatZAR(doc.amount)}` : ""}
                           {doc.invoiceDate ? ` · ${doc.invoiceDate}` : ""}
                         </p>
                       </div>

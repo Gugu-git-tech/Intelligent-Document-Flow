@@ -31,6 +31,8 @@ export interface Document {
   vatAmount?: number | null;
   /** @nullable */
   currency?: string | null;
+  /** @nullable */
+  confidenceScore?: number | null;
   extractionStatus?: DocumentExtractionStatus;
   isDuplicate?: boolean;
   /** @nullable */

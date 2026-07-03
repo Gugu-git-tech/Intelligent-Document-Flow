@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { api, type Document } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Upload, Search, Files, Trash2, Eye, AlertTriangle, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { formatZAR } from "@/lib/currency";
 
 const STATUS_STYLES: Record<string, string> = {
   approved: "bg-green-400/10 text-green-400 border-green-400/20",
@@ -26,11 +27,17 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function DocumentList() {
-  const [search, setSearch] = useState("");
+  const queryString = useSearch();
+  const [search, setSearch] = useState(() => new URLSearchParams(queryString).get("search") ?? "");
   const [status, setStatus] = useState("all");
   const [type, setType] = useState("all");
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  useEffect(() => {
+    const q = new URLSearchParams(queryString).get("search");
+    if (q) setSearch(q);
+  }, [queryString]);
 
   const { data: docs = [], isLoading } = useQuery<Document[]>({
     queryKey: ["documents", status, type],
@@ -140,14 +147,14 @@ export default function DocumentList() {
                         <p className="font-medium truncate max-w-[160px]">{doc.fileName}</p>
                         <p className="text-xs text-muted-foreground capitalize">{doc.documentType.replace("_", " ")}</p>
                       </div>
-                      {doc.isDuplicate && <AlertTriangle className="w-3.5 h-3.5 text-orange-400 shrink-0" title="Duplicate detected" />}
+                      {doc.isDuplicate && <AlertTriangle className="w-3.5 h-3.5 text-orange-400 shrink-0" aria-label="Duplicate detected" />}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-muted-foreground hidden sm:table-cell">
                     {doc.vendorName ?? <span className="italic opacity-40 text-xs">Not extracted</span>}
                   </td>
                   <td className="px-4 py-3 hidden md:table-cell">
-                    {doc.amount ? <span className="font-semibold">${doc.amount.toLocaleString()}</span> : <span className="text-muted-foreground opacity-40">—</span>}
+                    {doc.amount ? <span className="font-semibold">{formatZAR(doc.amount)}</span> : <span className="text-muted-foreground opacity-40">—</span>}
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={doc.workflowStatus} /></td>
                   <td className="px-4 py-3 text-xs text-muted-foreground hidden lg:table-cell">{new Date(doc.uploadedAt).toLocaleDateString()}</td>

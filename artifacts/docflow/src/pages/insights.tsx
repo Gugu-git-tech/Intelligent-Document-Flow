@@ -103,7 +103,7 @@ export default function Insights() {
             <CardContent className="py-4">
               <div className="flex items-start gap-2.5 text-sm text-muted-foreground">
                 <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-cyan-400/60" />
-                <p>Add <code className="bg-muted px-1 py-0.5 rounded text-xs text-cyan-400">OPENAI_API_KEY</code> as a Replit secret for richer AI-powered analysis.</p>
+                <p>Add <code className="bg-muted px-1 py-0.5 rounded text-xs text-cyan-400">GEMINI_API_KEY</code> as a Replit secret for richer AI-powered analysis.</p>
               </div>
             </CardContent>
           </Card>

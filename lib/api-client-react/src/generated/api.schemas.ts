@@ -59,6 +59,8 @@ export interface Document {
   vatAmount?: number | null;
   /** @nullable */
   currency?: string | null;
+  /** @nullable */
+  confidenceScore?: number | null;
   extractionStatus?: DocumentExtractionStatus;
   isDuplicate?: boolean;
   /** @nullable */
@@ -136,6 +138,72 @@ export interface StepBreakdown {
   count: number;
 }
 
+export type DuplicateItemRisk = typeof DuplicateItemRisk[keyof typeof DuplicateItemRisk];
+
+
+export const DuplicateItemRisk = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+export interface DuplicateItem {
+  id: number;
+  fileName: string;
+  /** @nullable */
+  vendorName: string | null;
+  /** @nullable */
+  invoiceNumber: string | null;
+  /** @nullable */
+  amount: number | null;
+  risk: DuplicateItemRisk;
+}
+
+export type ActiveApprovalStepsItemStatus = typeof ActiveApprovalStepsItemStatus[keyof typeof ActiveApprovalStepsItemStatus];
+
+
+export const ActiveApprovalStepsItemStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+  pending: 'pending',
+  in_progress: 'in_progress',
+} as const;
+
+export type ActiveApprovalStepsItem = {
+  step: number;
+  stepName: string;
+  status: ActiveApprovalStepsItemStatus;
+  /** @nullable */
+  actorName?: string | null;
+};
+
+export interface ActiveApproval {
+  documentId: number;
+  fileName: string;
+  currentStep: number;
+  steps: ActiveApprovalStepsItem[];
+}
+
+export interface MonthlyPoint {
+  label: string;
+  value: number;
+}
+
+export interface StatusPoint {
+  label: string;
+  value: number;
+}
+
+export interface VendorPoint {
+  label: string;
+  value: number;
+}
+
+export interface DayPoint {
+  label: string;
+  value: number;
+}
+
 export interface DashboardSummary {
   totalDocuments: number;
   pendingApproval: number;
@@ -143,10 +211,20 @@ export interface DashboardSummary {
   rejected: number;
   totalAmount: number;
   pendingAmount: number;
+  totalVatAmount?: number;
+  activeVendors?: number;
   documentsThisMonth: number;
   duplicatesDetected: number;
   recentDocuments?: Document[];
   approvalBreakdown?: StepBreakdown[];
+  duplicatesList?: DuplicateItem[];
+  latestExtraction?: Document | null;
+  activeApproval?: ActiveApproval | null;
+  monthlySpending?: MonthlyPoint[];
+  approvalStatusDistribution?: StatusPoint[];
+  topVendorsBySpend?: VendorPoint[];
+  invoiceUploadTrend?: DayPoint[];
+  vatCollectedTrend?: MonthlyPoint[];
 }
 
 export interface VendorStat {

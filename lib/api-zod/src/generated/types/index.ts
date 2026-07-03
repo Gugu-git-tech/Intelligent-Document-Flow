@@ -6,11 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './activeApproval';
+export * from './activeApprovalStepsItem';
+export * from './activeApprovalStepsItemStatus';
 export * from './aiInsights';
 export * from './approvalAction';
 export * from './approvalStep';
 export * from './approvalStepAction';
 export * from './dashboardSummary';
+export * from './dayPoint';
 export * from './document';
 export * from './documentDocumentType';
 export * from './documentExtractionStatus';
@@ -18,6 +22,8 @@ export * from './documentUpload';
 export * from './documentUploadDocumentType';
 export * from './documentWorkflowStatus';
 export * from './duplicateError';
+export * from './duplicateItem';
+export * from './duplicateItemRisk';
 export * from './exportData';
 export * from './exportDataRowsItem';
 export * from './exportReportFormat';
@@ -32,14 +38,17 @@ export * from './insightSeverity';
 export * from './listDocumentsParams';
 export * from './listDocumentsStatus';
 export * from './listDocumentsType';
+export * from './monthlyPoint';
 export * from './monthlyStat';
 export * from './roleUpdate';
 export * from './roleUpdateRole';
 export * from './spendReport';
+export * from './statusPoint';
 export * from './statusStat';
 export * from './stepBreakdown';
 export * from './typeStat';
 export * from './userProfile';
 export * from './userProfileRole';
 export * from './vatReport';
+export * from './vendorPoint';
 export * from './vendorStat';

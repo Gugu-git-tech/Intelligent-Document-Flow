@@ -11,9 +11,13 @@ import {
   Settings,
   LogOut,
   Menu,
+  Search,
+  Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -30,9 +34,15 @@ const adminItems = [
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { signOut } = useClerk();
   const { user } = useUser();
+  const [search, setSearch] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (search.trim()) setLocation(`/documents?search=${encodeURIComponent(search.trim())}`);
+  };
 
   const NavLinks = () => (
     <div className="flex flex-col h-full">
@@ -151,6 +161,34 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <span className="font-bold text-sm">
               DocFlow <span className="text-cyan-400">AI</span>
             </span>
+          </div>
+        </header>
+
+        {/* Desktop topbar */}
+        <header className="hidden md:flex items-center gap-4 h-16 px-6 border-b border-border bg-card/60 shrink-0">
+          <form onSubmit={handleSearch} className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search documents, vendors, invoice #..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 bg-input border-border/60 focus-visible:ring-cyan-400/40 h-9"
+            />
+          </form>
+          <div className="flex-1" />
+          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-cyan-400 relative">
+            <Bell className="w-4.5 h-4.5" />
+          </Button>
+          <div className="flex items-center gap-2.5 pl-3 border-l border-border/50">
+            <div className="w-8 h-8 rounded-full bg-cyan-400/20 border border-cyan-400/30 flex items-center justify-center text-xs font-bold text-cyan-400 shrink-0">
+              {user?.firstName?.charAt(0) ||
+                user?.emailAddresses[0]?.emailAddress?.charAt(0)?.toUpperCase() ||
+                "U"}
+            </div>
+            <div className="text-sm">
+              <p className="font-medium leading-tight">Welcome back{user?.firstName ? `, ${user.firstName}` : ""}</p>
+              <p className="text-xs text-muted-foreground leading-tight">{user?.primaryEmailAddress?.emailAddress}</p>
+            </div>
           </div>
         </header>
 

@@ -5,8 +5,14 @@
  * DocFlow - Document Management System API
  * OpenAPI spec version: 0.1.0
  */
+import type { ActiveApproval } from './activeApproval';
+import type { DayPoint } from './dayPoint';
 import type { Document } from './document';
+import type { DuplicateItem } from './duplicateItem';
+import type { MonthlyPoint } from './monthlyPoint';
+import type { StatusPoint } from './statusPoint';
 import type { StepBreakdown } from './stepBreakdown';
+import type { VendorPoint } from './vendorPoint';
 
 export interface DashboardSummary {
   totalDocuments: number;
@@ -15,8 +21,18 @@ export interface DashboardSummary {
   rejected: number;
   totalAmount: number;
   pendingAmount: number;
+  totalVatAmount?: number;
+  activeVendors?: number;
   documentsThisMonth: number;
   duplicatesDetected: number;
   recentDocuments?: Document[];
   approvalBreakdown?: StepBreakdown[];
+  duplicatesList?: DuplicateItem[];
+  latestExtraction?: Document | null;
+  activeApproval?: ActiveApproval | null;
+  monthlySpending?: MonthlyPoint[];
+  approvalStatusDistribution?: StatusPoint[];
+  topVendorsBySpend?: VendorPoint[];
+  invoiceUploadTrend?: DayPoint[];
+  vatCollectedTrend?: MonthlyPoint[];
 }

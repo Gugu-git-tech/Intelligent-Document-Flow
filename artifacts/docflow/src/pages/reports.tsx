@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Download, DollarSign, FileText, TrendingUp, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { formatZAR } from "@/lib/currency";
 
 function BarRow({ label, value, max, color = "bg-cyan-400" }: { label: string; value: number; max: number; color?: string }) {
   const pct = max > 0 ? (value / max) * 100 : 0;
@@ -17,7 +18,7 @@ function BarRow({ label, value, max, color = "bg-cyan-400" }: { label: string; v
       <div className="flex-1 h-4 bg-muted/50 rounded-md overflow-hidden">
         <div className={`h-full ${color} rounded-md transition-all`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="w-20 text-right text-xs font-semibold shrink-0">${value.toLocaleString()}</span>
+      <span className="w-20 text-right text-xs font-semibold shrink-0">{formatZAR(value)}</span>
     </div>
   );
 }
@@ -104,10 +105,10 @@ export default function Reports() {
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { icon: DollarSign, label: "Total Spend", value: `$${data.totalAmount.toLocaleString()}`, color: "text-cyan-400 bg-cyan-400/10 border-cyan-400/20" },
-              { icon: TrendingUp, label: "Total VAT", value: `$${data.totalVat.toLocaleString()}`, color: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20" },
+              { icon: DollarSign, label: "Total Spend", value: formatZAR(data.totalAmount), color: "text-cyan-400 bg-cyan-400/10 border-cyan-400/20" },
+              { icon: TrendingUp, label: "Total VAT", value: formatZAR(data.totalVat), color: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20" },
               { icon: FileText, label: "Documents", value: `${data.documentCount}`, color: "text-blue-400 bg-blue-400/10 border-blue-400/20" },
-              { icon: BarChart3, label: "Avg per Doc", value: `$${data.documentCount > 0 ? Math.round(data.totalAmount / data.documentCount).toLocaleString() : 0}`, color: "text-green-400 bg-green-400/10 border-green-400/20" },
+              { icon: BarChart3, label: "Avg per Doc", value: formatZAR(data.documentCount > 0 ? Math.round(data.totalAmount / data.documentCount) : 0), color: "text-green-400 bg-green-400/10 border-green-400/20" },
             ].map((s) => (
               <Card key={s.label} className="border-border/50">
                 <CardContent className="pt-5">
@@ -147,7 +148,7 @@ export default function Reports() {
                   <div key={s.status} className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0 text-sm">
                     <span className="capitalize text-muted-foreground">{s.status.replace("_", " ")}</span>
                     <div className="text-right">
-                      <p className="font-semibold">${s.totalAmount.toLocaleString()}</p>
+                      <p className="font-semibold">{formatZAR(s.totalAmount)}</p>
                       <p className="text-xs text-muted-foreground">{s.count} doc{s.count !== 1 ? "s" : ""}</p>
                     </div>
                   </div>
@@ -162,7 +163,7 @@ export default function Reports() {
                   <div key={t.type} className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0 text-sm">
                     <span className="capitalize text-muted-foreground">{t.type.replace("_", " ")}</span>
                     <div className="text-right">
-                      <p className="font-semibold">${t.totalAmount.toLocaleString()}</p>
+                      <p className="font-semibold">{formatZAR(t.totalAmount)}</p>
                       <p className="text-xs text-muted-foreground">{t.count} doc{t.count !== 1 ? "s" : ""}</p>
                     </div>
                   </div>
